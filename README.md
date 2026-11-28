@@ -11,7 +11,7 @@ Desenvolvimento incremental por fases. O que está de fato pronto aparece marcad
 | Fase | Escopo | Status |
 |---|---|---|
 | 0 | Arquitetura, ambiente e documentação inicial | Em validação |
-| 1 | Autenticação e isolamento de usuários | Em andamento (etapas 1.1 a 1.3 validadas por testes; 1.4 escrita, ainda não validada) |
+| 1 | Autenticação e isolamento de usuários | Em andamento (1.1 a 1.3 validadas; 1.4 e 1.5 escritas, ainda não validadas) |
 | 2 | Importação de arquivos e versionamento de datasets | Planejada |
 | 3 | Análise exploratória (estatísticas, qualidade, correlação) | Planejada |
 | 4 | Visualizações e dashboards | Planejada |
@@ -42,6 +42,7 @@ A escolha do monólito modular, do armazenamento em Parquet, da autenticação e
 - [ADR-008 Modelo de usuários e sessões](docs/decisions/008-modelo-de-sessoes.md)
 - [ADR-009 Fluxo de autenticação](docs/decisions/009-fluxo-de-autenticacao.md)
 - [ADR-010 Rate limiting e sessões](docs/decisions/010-rate-limiting.md)
+- [ADR-011 Base do frontend e sessão no navegador](docs/decisions/011-base-do-frontend.md)
 
 ## Executar localmente
 
@@ -65,6 +66,13 @@ Pelo Docker (não exige Python instalado):
 ```bash
 docker compose run --rm backend ruff check .
 docker compose run --rm backend pytest
+```
+
+Frontend, pelo Docker:
+
+```bash
+docker compose run --rm frontend npm run typecheck
+docker compose run --rm frontend npm test
 ```
 
 ## Problemas encontrados na validação da Fase 0

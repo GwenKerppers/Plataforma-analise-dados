@@ -20,9 +20,17 @@ docker compose run --rm backend pytest
 docker compose run --rm backend alembic upgrade head   # aplica as migrações no banco de desenvolvimento
 docker compose run --rm backend alembic current
 ```
-Frontend:
+Frontend, pelo Docker (não exige Node instalado):
 ```powershell
-cd apps/frontend ; npm install ; npm run typecheck ; npm run build
+docker compose build frontend
+docker compose run --rm frontend npm run typecheck
+docker compose run --rm frontend npm test
+docker compose run --rm frontend npm run build
+```
+Gerar os tipos da API (backend no ar; grava o arquivo na sua pasta):
+```powershell
+docker compose up -d backend
+docker compose run --rm -e OPENAPI_URL=http://backend:8000/openapi.json -v "${PWD}/apps/frontend/src/api:/app/src/api" frontend npm run generate:api
 ```
 
 ## Git (primeiro envio)
