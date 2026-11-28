@@ -42,7 +42,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e ".[dev]"
+      - name: Instalar dependências
+        run: |
+          if [ -f requirements.lock ]; then
+            pip install -c requirements.lock -e ".[dev]"
+          else
+            pip install -e ".[dev]"
+          fi
       - run: ruff check .
       - run: pytest
 
@@ -56,7 +62,44 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: npm install
+      - name: Instalar dependências
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # Falha se os tipos TypeScript commitados divergirem da API real (ADR-005).
+  api-types:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql+psycopg://analise:analise@localhost:5432/analise
+      JWT_SECRET: segredo-apenas-para-testes-no-ci-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar backend
+        working-directory: apps/backend
+        run: |
+          if [ -f requirements.lock ]; then
+            pip install -c requirements.lock -e ".[dev]"
+          else
+            pip install -e ".[dev]"
+          fi
+      - name: Exportar o OpenAPI da aplicação
+        working-directory: apps/backend
+        run: python -c "import json; from app.main import app; print(json.dumps(app.openapi()))" > "$RUNNER_TEMP/openapi.json"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Instalar frontend
+        working-directory: apps/frontend
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Gerar tipos e comparar com os commitados
+        working-directory: apps/frontend
+        run: |
+          npx openapi-typescript "$RUNNER_TEMP/openapi.json" -o "$RUNNER_TEMP/schema.d.ts"
+          diff "$RUNNER_TEMP/schema.d.ts" src/api/schema.d.ts

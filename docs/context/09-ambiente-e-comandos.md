@@ -18,6 +18,12 @@ powershell -ExecutionPolicy Bypass -File .\scripts\validar.ps1
 ```
 Sobe os serviços e roda migrações, ruff, pytest, typecheck, vitest e build. Escreve `validacao.log` (completo) e `validacao-resumo.txt` (só o final das etapas que falharam; é o que se cola no chat). Ambos estão no `.gitignore`.
 
+## Gerar lockfiles e tipos da API (etapa 1.7)
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\preparar-1-7.ps1
+```
+Gera `apps/frontend/src/api/schema.d.ts` (tipos reais), `apps/frontend/package-lock.json` e `apps/backend/requirements.lock`. Depois rode `validar.ps1` e commite os três. Ao mudar endpoints ou schemas do backend, rode o script de novo (o CI falha se o `schema.d.ts` ficar desatualizado).
+
 ## Testes
 Backend, pelo Docker (sem instalar Python):
 ```powershell

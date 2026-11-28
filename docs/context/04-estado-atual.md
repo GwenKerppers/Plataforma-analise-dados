@@ -17,8 +17,10 @@ Na máquina da dona do projeto: `docker compose run --rm backend pytest` = **42 
 ### Histórico: primeira execução de testes (etapas 1.1 a 1.3)
 `docker compose run --rm backend pytest`: **39 passaram, 1 falhou** (40 coletados). A falha era um bug do próprio teste (`test_invalid_request_id_is_replaced` usava acentos em cabeçalho HTTP, que o httpx não aceita); corrigido com valores ASCII parametrizados. Confirmado por execução: autenticação (16 testes), esquema e migração 0001 sem drift (8), segurança (8). `ruff check` ainda não confirmado (falhou antes por permissão do cache; Dockerfile corrigido). Ainda não conferidos: `/api/v1/health/ready`, `alembic upgrade head` no banco real e o frontend.
 
-## Bloqueio atual (decisão de processo)
-As etapas 1.4, 1.5 e 1.6 foram escritas sem resultado de execução confirmado. Novas etapas **não devem ser escritas** até a dona do projeto rodar `scripts/validar.ps1` e informar o resultado. A etapa 1.7 depende da máquina dela (lockfile do npm e `npm run generate:api` para substituir o `schema.d.ts` placeholder).
+## Validação das etapas 1.4 a 1.6 (confirmada pela dona do projeto)
+Ela rodou `scripts/validar.ps1` e relatou que **todas as etapas deram OK**: subida dos serviços, health/ready, frontend na porta 5173, `alembic upgrade head`, `ruff`, `pytest`, `typecheck`, `vitest` e `build`. (A saída detalhada não foi enviada; a contagem esperada de testes do backend é 62.) Ainda não confirmados por ela: o fluxo manual no navegador (cadastro, F5 mantendo a sessão, cookie HttpOnly, aviso de muitas tentativas) e o resultado do CI no GitHub (aba Actions).
+
+**Etapa 1.7: escrita, NÃO executada.** Dockerfiles usam `requirements.lock` e `package-lock.json` quando existirem (senão instalam como antes); CI com `npm ci`/constraints condicionais e novo job `api-types` (exporta o OpenAPI do app, gera os tipos com openapi-typescript e faz `diff` com `schema.d.ts`; falha se divergirem). `scripts/preparar-1-7.ps1` gera, via Docker, o `schema.d.ts` real, o `package-lock.json` e o `requirements.lock`. Depois: rodar `validar.ps1` e commitar os três arquivos. O job `api-types` nunca foi executado; se der diferença só de formatação, ajustar.
 
 ## Fase 1 (em andamento)
 Etapas: 1.1 base do backend, 1.2 modelos de identidade + migração, 1.3 endpoints de auth, 1.4 rate limit e testes de isolamento, 1.5 frontend base, 1.6 telas de login/cadastro, 1.7 CI e lockfiles. Reset de senha por e-mail fica no fim da Fase 1, com envio **somente de desenvolvimento** (grava o link no log), identificado como tal.

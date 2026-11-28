@@ -11,7 +11,7 @@ Desenvolvimento incremental por fases. O que está de fato pronto aparece marcad
 | Fase | Escopo | Status |
 |---|---|---|
 | 0 | Arquitetura, ambiente e documentação inicial | Em validação |
-| 1 | Autenticação e isolamento de usuários | Em andamento (1.1 a 1.3 validadas; 1.4 a 1.6 escritas, ainda não validadas) |
+| 1 | Autenticação e isolamento de usuários | Em andamento (etapas 1.1 a 1.6 validadas; 1.7 em preparação; falta a recuperação de senha) |
 | 2 | Importação de arquivos e versionamento de datasets | Planejada |
 | 3 | Análise exploratória (estatísticas, qualidade, correlação) | Planejada |
 | 4 | Visualizações e dashboards | Planejada |
