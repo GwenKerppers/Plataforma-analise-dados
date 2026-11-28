@@ -33,3 +33,6 @@ MVP = Fases 1 + 2 + 3 (login, importação com versionamento, EDA).
 | 15 | ML | 12 | P2 |
 | 16 | Assistente de IA | 13, 15 | P2 |
 | 17 | Consolidação | todos | P3 |
+
+## Fase 1: sub-etapas e andamento
+1.1 base do backend (validada) · 1.2 modelos e migração (validada) · 1.3 endpoints de auth (validada) · 1.4 rate limit, sessões, isolamento (escrita) · 1.5 frontend base (escrita) · 1.6 telas de login/cadastro (escrita) · 1.7 CI, lockfiles, regeneração dos tipos da API e revisão final · extra no fim da Fase 1: recuperação de senha (envio de e-mail só de desenvolvimento, gravando o link no log) e `PATCH /users/me`.

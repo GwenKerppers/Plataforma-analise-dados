@@ -7,6 +7,7 @@ import { AppRoutes } from "./app/AppRoutes";
 import { queryClient } from "./app/queryClient";
 import { ErrorBoundary } from "./errors/ErrorBoundary";
 import { AuthProvider } from "./features/auth/AuthProvider";
+import "./index.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -11,7 +11,7 @@ Desenvolvimento incremental por fases. O que está de fato pronto aparece marcad
 | Fase | Escopo | Status |
 |---|---|---|
 | 0 | Arquitetura, ambiente e documentação inicial | Em validação |
-| 1 | Autenticação e isolamento de usuários | Em andamento (1.1 a 1.3 validadas; 1.4 e 1.5 escritas, ainda não validadas) |
+| 1 | Autenticação e isolamento de usuários | Em andamento (1.1 a 1.3 validadas; 1.4 a 1.6 escritas, ainda não validadas) |
 | 2 | Importação de arquivos e versionamento de datasets | Planejada |
 | 3 | Análise exploratória (estatísticas, qualidade, correlação) | Planejada |
 | 4 | Visualizações e dashboards | Planejada |
@@ -21,7 +21,7 @@ Desenvolvimento incremental por fases. O que está de fato pronto aparece marcad
 
 ## Stack
 
-- **Frontend:** React, TypeScript, Vite
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Hook Form, Zod
 - **Backend:** Python, FastAPI, SQLAlchemy, Alembic
 - **Dados e ML (previstos):** Pandas, NumPy, SciPy, scikit-learn, Parquet
 - **Infraestrutura:** PostgreSQL, Redis, Celery, armazenamento S3-compatível (a definir, ADR-007), Docker Compose, GitHub Actions
