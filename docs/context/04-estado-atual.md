@@ -17,6 +17,9 @@ Na máquina da dona do projeto: `docker compose run --rm backend pytest` = **42 
 ### Histórico: primeira execução de testes (etapas 1.1 a 1.3)
 `docker compose run --rm backend pytest`: **39 passaram, 1 falhou** (40 coletados). A falha era um bug do próprio teste (`test_invalid_request_id_is_replaced` usava acentos em cabeçalho HTTP, que o httpx não aceita); corrigido com valores ASCII parametrizados. Confirmado por execução: autenticação (16 testes), esquema e migração 0001 sem drift (8), segurança (8). `ruff check` ainda não confirmado (falhou antes por permissão do cache; Dockerfile corrigido). Ainda não conferidos: `/api/v1/health/ready`, `alembic upgrade head` no banco real e o frontend.
 
+## Bloqueio atual (decisão de processo)
+As etapas 1.4, 1.5 e 1.6 foram escritas sem resultado de execução confirmado. Novas etapas **não devem ser escritas** até a dona do projeto rodar `scripts/validar.ps1` e informar o resultado. A etapa 1.7 depende da máquina dela (lockfile do npm e `npm run generate:api` para substituir o `schema.d.ts` placeholder).
+
 ## Fase 1 (em andamento)
 Etapas: 1.1 base do backend, 1.2 modelos de identidade + migração, 1.3 endpoints de auth, 1.4 rate limit e testes de isolamento, 1.5 frontend base, 1.6 telas de login/cadastro, 1.7 CI e lockfiles. Reset de senha por e-mail fica no fim da Fase 1, com envio **somente de desenvolvimento** (grava o link no log), identificado como tal.
 

@@ -12,6 +12,12 @@ docker compose up --build   # 1º build: 3 a 10+ min
 - Parar: `Ctrl+C` ou `docker compose down` (`-v` apaga volumes/banco).
 - Com S3 opcional: `docker compose --profile storage up` (exige `S3_IMAGE` no `.env`).
 
+## Validar tudo de uma vez
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\validar.ps1
+```
+Sobe os serviços e roda migrações, ruff, pytest, typecheck, vitest e build. Escreve `validacao.log` (completo) e `validacao-resumo.txt` (só o final das etapas que falharam; é o que se cola no chat). Ambos estão no `.gitignore`.
+
 ## Testes
 Backend, pelo Docker (sem instalar Python):
 ```powershell

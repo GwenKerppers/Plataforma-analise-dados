@@ -28,3 +28,7 @@ coverage/
 .idea/
 .vscode/
 .DS_Store
+
+# Saídas do script de validação
+validacao.log
+validacao-resumo.txt
