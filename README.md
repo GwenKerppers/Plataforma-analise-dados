@@ -11,7 +11,7 @@ Desenvolvimento incremental por fases. O que está de fato pronto aparece marcad
 | Fase | Escopo | Status |
 |---|---|---|
 | 0 | Arquitetura, ambiente e documentação inicial | Em validação |
-| 1 | Autenticação e isolamento de usuários | Em andamento (etapas 1.1 a 1.6 validadas; 1.7 em preparação; falta a recuperação de senha) |
+| 1 | Autenticação e isolamento de usuários | Código completo (etapas 1.1 a 1.7 validadas; recuperação de senha escrita, ainda não validada) |
 | 2 | Importação de arquivos e versionamento de datasets | Planejada |
 | 3 | Análise exploratória (estatísticas, qualidade, correlação) | Planejada |
 | 4 | Visualizações e dashboards | Planejada |
@@ -43,6 +43,7 @@ A escolha do monólito modular, do armazenamento em Parquet, da autenticação e
 - [ADR-009 Fluxo de autenticação](docs/decisions/009-fluxo-de-autenticacao.md)
 - [ADR-010 Rate limiting e sessões](docs/decisions/010-rate-limiting.md)
 - [ADR-011 Base do frontend e sessão no navegador](docs/decisions/011-base-do-frontend.md)
+- [ADR-012 Recuperação de senha](docs/decisions/012-recuperacao-de-senha.md)
 
 ## Executar localmente
 

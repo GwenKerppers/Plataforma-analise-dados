@@ -22,6 +22,12 @@ Ela rodou `scripts/validar.ps1` e relatou que **todas as etapas deram OK**: subi
 
 **Etapa 1.7: escrita, NÃO executada.** Dockerfiles usam `requirements.lock` e `package-lock.json` quando existirem (senão instalam como antes); CI com `npm ci`/constraints condicionais e novo job `api-types` (exporta o OpenAPI do app, gera os tipos com openapi-typescript e faz `diff` com `schema.d.ts`; falha se divergirem). `scripts/preparar-1-7.ps1` gera, via Docker, o `schema.d.ts` real, o `package-lock.json` e o `requirements.lock`. Depois: rodar `validar.ps1` e commitar os três arquivos. O job `api-types` nunca foi executado; se der diferença só de formatação, ajustar.
 
+## Etapa 1.7 (confirmada pela dona do projeto)
+Ela relatou que `preparar-1-7.ps1`, `validar.ps1` e o commit deram certo: `schema.d.ts` real, `package-lock.json` e `requirements.lock` existem no repositório. O resultado do CI no GitHub (aba Actions, incluindo o job `api-types`) **ainda não foi informado**.
+
+## Etapa 1.8: recuperação de senha e PATCH /users/me (escrita, NÃO executada)
+Backend: tabela `password_reset_tokens` (migração `0002`), `authentication/password_reset.py`, `infrastructure/mailer.py` (`EmailSender`; só `LogEmailSender`, recusado fora de development), endpoints `POST /auth/password-reset/request|confirm` e `PATCH /users/me`, novos limites em `Settings`, `.env.example` com `EMAIL_BACKEND` e `FRONTEND_BASE_URL`. Frontend: `ForgotPasswordPage`, `ResetPasswordPage`, rotas `/forgot-password` e `/reset-password`, link no login, tipos novos. ADR-012. Testes esperados (contagem estática): backend 85 (antes 62), frontend 55. **Ao aplicar, rodar `preparar-1-7.ps1` primeiro** (regenera `schema.d.ts`; o zip traz um placeholder atualizado que sobrescreve o real) e depois `validar.ps1`; o CI `api-types` falha se o `schema.d.ts` não for regenerado. Não há novas dependências (Python ou npm). Fluxo manual: o link de redefinição aparece em `docker compose logs backend`.
+
 ## Fase 1 (em andamento)
 Etapas: 1.1 base do backend, 1.2 modelos de identidade + migração, 1.3 endpoints de auth, 1.4 rate limit e testes de isolamento, 1.5 frontend base, 1.6 telas de login/cadastro, 1.7 CI e lockfiles. Reset de senha por e-mail fica no fim da Fase 1, com envio **somente de desenvolvimento** (grava o link no log), identificado como tal.
 

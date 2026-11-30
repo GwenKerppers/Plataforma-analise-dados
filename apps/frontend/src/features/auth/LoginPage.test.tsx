@@ -22,6 +22,7 @@ function setup(options: { status?: AuthStatus; login?: AuthContextValue["login"]
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<p>Tela de cadastro</p>} />
+          <Route path="/forgot-password" element={<p>Tela de recuperação</p>} />
           <Route path="/" element={<p>Painel</p>} />
         </Routes>
       </MemoryRouter>
@@ -98,5 +99,11 @@ describe("LoginPage", () => {
     const { user } = setup();
     await user.click(screen.getByRole("link", { name: "Criar conta" }));
     expect(await screen.findByText("Tela de cadastro")).toBeInTheDocument();
+  });
+
+  it("tem link para recuperar a senha", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("link", { name: "Esqueci minha senha" }));
+    expect(await screen.findByText("Tela de recuperação")).toBeInTheDocument();
   });
 });

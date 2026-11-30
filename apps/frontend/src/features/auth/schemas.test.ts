@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { loginSchema, registerSchema } from "./schemas";
+import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from "./schemas";
 
 const validRegister = {
   full_name: "Ana Souza",
@@ -54,5 +54,35 @@ describe("registerSchema", () => {
   it("exige nome", () => {
     const result = registerSchema.safeParse({ ...validRegister, full_name: "   " });
     expect(messages(result)).toContain("Informe seu nome.");
+  });
+});
+
+describe("forgotPasswordSchema", () => {
+  it("exige e-mail válido", () => {
+    expect(forgotPasswordSchema.safeParse({ email: "ana@exemplo.com" }).success).toBe(true);
+    expect(messages(forgotPasswordSchema.safeParse({ email: "x" }))).toEqual([
+      "Informe um e-mail válido.",
+    ]);
+  });
+});
+
+describe("resetPasswordSchema", () => {
+  it("aceita senhas iguais com 12+ caracteres", () => {
+    const password = "nova-senha-bem-longa-456";
+    expect(resetPasswordSchema.safeParse({ password, confirmPassword: password }).success).toBe(true);
+  });
+
+  it("rejeita senha curta e confirmação diferente", () => {
+    expect(
+      messages(resetPasswordSchema.safeParse({ password: "curta", confirmPassword: "curta" })),
+    ).toContain("A senha deve ter pelo menos 12 caracteres.");
+    expect(
+      messages(
+        resetPasswordSchema.safeParse({
+          password: "nova-senha-bem-longa-456",
+          confirmPassword: "outra-senha-bem-longa-789",
+        }),
+      ),
+    ).toEqual(["As senhas não coincidem."]);
   });
 });

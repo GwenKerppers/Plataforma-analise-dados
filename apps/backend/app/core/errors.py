@@ -42,6 +42,15 @@ class UnauthorizedError(AppError):
     headers = {"WWW-Authenticate": "Bearer"}
 
 
+class InvalidResetTokenError(AppError):
+    status_code = 400
+    code = "invalid_reset_token"
+    title = "Link inválido ou expirado"
+
+    def __init__(self) -> None:
+        super().__init__("O link de redefinição é inválido ou expirou. Solicite um novo.")
+
+
 class TooManyRequestsError(AppError):
     status_code = 429
     code = "rate_limited"

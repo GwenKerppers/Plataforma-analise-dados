@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.core.rate_limit import NullRateLimiter, get_rate_limiter  # noqa: E402
 from app.infrastructure.database import get_db  # noqa: E402
+from app.infrastructure.mailer import get_email_sender  # noqa: E402
 from app.main import app  # noqa: E402
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -70,10 +71,26 @@ def db(engine: Engine) -> Iterator[Session]:
         connection.close()
 
 
+class RecordingEmailSender:
+    """Dublê do adaptador de e-mail (fronteira externa): guarda o que seria enviado."""
+
+    def __init__(self) -> None:
+        self.sent: list[tuple[str, str]] = []
+
+    def send_password_reset(self, *, to: str, link: str) -> None:
+        self.sent.append((to, link))
+
+
 @pytest.fixture
-def client(db: Session) -> Iterator[TestClient]:
+def outbox() -> RecordingEmailSender:
+    return RecordingEmailSender()
+
+
+@pytest.fixture
+def client(db: Session, outbox: RecordingEmailSender) -> Iterator[TestClient]:
     """Cliente HTTP cujas requisições usam a sessão de teste (tudo é desfeito ao final)."""
     app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_email_sender] = lambda: outbox
     app.dependency_overrides[get_rate_limiter] = NullRateLimiter  # os testes de limite o trocam
     try:
         yield TestClient(app)

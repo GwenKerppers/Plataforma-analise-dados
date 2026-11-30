@@ -24,6 +24,13 @@ powershell -ExecutionPolicy Bypass -File .\scripts\preparar-1-7.ps1
 ```
 Gera `apps/frontend/src/api/schema.d.ts` (tipos reais), `apps/frontend/package-lock.json` e `apps/backend/requirements.lock`. Depois rode `validar.ps1` e commite os três. Ao mudar endpoints ou schemas do backend, rode o script de novo (o CI falha se o `schema.d.ts` ficar desatualizado).
 
+## Ver o link de redefinição de senha (só desenvolvimento)
+Nenhum e-mail é enviado. Peça o link em http://localhost:5173/forgot-password e procure no log do backend:
+```powershell
+docker compose logs backend --tail 50 | Select-String "redefinição"
+```
+A linha (JSON) tem o campo `link`; abra-o no navegador. O link vale por 30 minutos e uma vez.
+
 ## Testes
 Backend, pelo Docker (sem instalar Python):
 ```powershell

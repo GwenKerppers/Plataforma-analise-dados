@@ -1,10 +1,9 @@
 import uuid
 from datetime import datetime
-from typing import Annotated
 
-from pydantic import BaseModel, EmailStr, Field, StringConstraints
+from pydantic import BaseModel, EmailStr, Field
 
-FullName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+from app.modules.users.schemas import FullName
 
 
 class RegisterIn(BaseModel):
@@ -33,3 +32,16 @@ class SessionOut(BaseModel):
     user_agent: str | None
     last_active_at: datetime
     expires_at: datetime
+
+
+class PasswordResetRequestIn(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetConfirmIn(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    new_password: str = Field(min_length=12, max_length=128)
+
+
+class MessageOut(BaseModel):
+    message: str

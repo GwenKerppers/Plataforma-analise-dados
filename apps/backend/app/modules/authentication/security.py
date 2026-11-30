@@ -70,5 +70,14 @@ def generate_refresh_token() -> str:
     return secrets.token_urlsafe(48)
 
 
-def hash_refresh_token(token: str) -> str:
+def hash_token(token: str) -> str:
+    """SHA-256 em hex. Tokens são aleatórios e longos, então não precisam de hash lento."""
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+def hash_refresh_token(token: str) -> str:
+    return hash_token(token)
+
+
+def generate_reset_token() -> str:
+    return secrets.token_urlsafe(32)

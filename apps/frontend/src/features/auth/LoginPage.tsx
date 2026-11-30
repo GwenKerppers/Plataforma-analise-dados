@@ -70,6 +70,11 @@ export function LoginPage() {
           error={errors.password?.message}
           {...register("password")}
         />
+        <p className="-mt-2 text-right text-sm">
+          <Link to="/forgot-password" className="font-medium text-brand-700 underline">
+            Esqueci minha senha
+          </Link>
+        </p>
         <Button type="submit" loading={isSubmitting}>
           {isSubmitting ? "Entrando…" : "Entrar"}
         </Button>

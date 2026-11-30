@@ -69,6 +69,9 @@ def limited_client(client: TestClient, redis_client: redis.Redis) -> TestClient:
             "rate_limit_login_per_ip_per_minute": 5,
             "rate_limit_login_per_email_per_minute": 2,
             "rate_limit_refresh_per_minute": 2,
+            "rate_limit_reset_request_per_ip_per_hour": 5,
+            "rate_limit_reset_request_per_email_per_hour": 2,
+            "rate_limit_reset_confirm_per_hour": 2,
         }
     )
     app.dependency_overrides[get_rate_limiter] = lambda: limiter
@@ -119,3 +122,25 @@ def test_login_is_limited_per_ip_across_emails(limited_client: TestClient):
 def test_refresh_is_rate_limited(limited_client: TestClient):
     statuses = [limited_client.post("/api/v1/auth/refresh").status_code for _ in range(3)]
     assert statuses == [401, 401, 429]
+
+
+def test_password_reset_request_is_limited_per_email(limited_client: TestClient):
+    def request(email: str):
+        return limited_client.post("/api/v1/auth/password-reset/request", json={"email": email})
+
+    assert request("ana@exemplo.com").status_code == 202
+    assert request("ana@exemplo.com").status_code == 202
+    blocked = request("ana@exemplo.com")
+    assert blocked.status_code == 429
+    assert int(blocked.headers["retry-after"]) >= 1
+    assert request("outra@exemplo.com").status_code == 202  # outro e-mail não é afetado
+
+
+def test_password_reset_confirm_is_rate_limited(limited_client: TestClient):
+    def confirm():
+        return limited_client.post(
+            "/api/v1/auth/password-reset/confirm",
+            json={"token": "t" * 30, "new_password": "nova-senha-bem-longa-1"},
+        )
+
+    assert [confirm().status_code for _ in range(3)] == [400, 400, 429]

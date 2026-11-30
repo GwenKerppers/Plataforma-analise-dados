@@ -11,9 +11,18 @@ from app.modules.authentication.dependencies import (
     AuthServiceDep,
     CurrentUser,
     RateLimiterDep,
+    ResetServiceDep,
     SettingsDep,
 )
-from app.modules.authentication.schemas import LoginIn, RegisterIn, SessionOut, TokenOut
+from app.modules.authentication.schemas import (
+    LoginIn,
+    MessageOut,
+    PasswordResetConfirmIn,
+    PasswordResetRequestIn,
+    RegisterIn,
+    SessionOut,
+    TokenOut,
+)
 from app.modules.authentication.services import IssuedTokens, normalize_email
 from app.modules.users.schemas import UserOut
 
@@ -132,6 +141,54 @@ def logout(
     response = Response(status_code=204)
     response.delete_cookie(REFRESH_COOKIE, path=REFRESH_COOKIE_PATH)
     return response
+
+
+RESET_REQUESTED_MESSAGE = (
+    "Se o e-mail informado estiver cadastrado, enviaremos um link para redefinir a senha."
+)
+
+
+@router.post("/password-reset/request", response_model=MessageOut, status_code=202)
+def request_password_reset(
+    body: PasswordResetRequestIn,
+    request: Request,
+    service: ResetServiceDep,
+    limiter: RateLimiterDep,
+    settings: SettingsDep,
+) -> MessageOut:
+    enforce_rate_limit(
+        limiter,
+        f"reset-request:ip:{_client_ip(request)}",
+        limit=settings.rate_limit_reset_request_per_ip_per_hour,
+        window_seconds=3600,
+    )
+    enforce_rate_limit(
+        limiter,
+        f"reset-request:email:{_email_key(body.email)}",
+        limit=settings.rate_limit_reset_request_per_email_per_hour,
+        window_seconds=3600,
+    )
+    service.request_reset(body.email)
+    # Resposta idêntica exista o e-mail ou não (evita enumeração de contas).
+    return MessageOut(message=RESET_REQUESTED_MESSAGE)
+
+
+@router.post("/password-reset/confirm", status_code=204)
+def confirm_password_reset(
+    body: PasswordResetConfirmIn,
+    request: Request,
+    service: ResetServiceDep,
+    limiter: RateLimiterDep,
+    settings: SettingsDep,
+) -> Response:
+    enforce_rate_limit(
+        limiter,
+        f"reset-confirm:ip:{_client_ip(request)}",
+        limit=settings.rate_limit_reset_confirm_per_hour,
+        window_seconds=3600,
+    )
+    service.confirm_reset(token=body.token, new_password=body.new_password)
+    return Response(status_code=204)
 
 
 @sessions_router.get("", response_model=list[SessionOut])

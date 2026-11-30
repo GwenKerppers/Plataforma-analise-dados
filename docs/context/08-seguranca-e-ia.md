@@ -3,6 +3,9 @@
 ## Autenticação (ADR-002)
 Access JWT 15 min (memória); refresh opaco em cookie HttpOnly/Secure/SameSite=Strict, guardado como hash, com rotação; reuso de token rotacionado revoga a família inteira. Senhas Argon2id. Rate limiting (Redis) em login, registro e reset. Exige CORS/CSRF configurados.
 
+## Recuperação de senha (ADR-012)
+Resposta idêntica exista o e-mail ou não; token de uso único, 30 min, só o hash no banco; token no fragmento da URL; confirmação revoga todas as sessões; sem e-mail real (adaptador de log só em development).
+
 ## Rate limiting (ADR-010)
 Janela fixa no Redis: cadastro, login (por IP e por e-mail) e renovação. 429 com `Retry-After`. Fail open se o Redis cair. Atrás de proxy, configurar o uvicorn para confiar nos cabeçalhos dele.
 
