@@ -1,3 +1,8 @@
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+import anyio.to_thread
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -9,11 +14,29 @@ from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import RequestIdMiddleware
+from app.infrastructure.storage import StorageError, get_storage, wait_until_ready
 
 settings = get_settings()
 configure_logging(settings.log_level)
 
-app = FastAPI(title="Plataforma de Análise de Dados API", version="0.1.0")
+logger = logging.getLogger("app.main")
+
+
+def _prepare_storage() -> None:
+    try:
+        wait_until_ready(get_storage(), timeout_seconds=30)
+    except StorageError:
+        # A API continua de pé; /health/ready mostrará o armazenamento como "error".
+        logger.error("armazenamento indisponível na inicialização", exc_info=True)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    await anyio.to_thread.run_sync(_prepare_storage)
+    yield
+
+
+app = FastAPI(title="Plataforma de Análise de Dados API", version="0.1.0", lifespan=lifespan)
 
 register_error_handlers(app)
 app.add_middleware(RequestIdMiddleware)

@@ -17,5 +17,5 @@ Estes arquivos existem para que o Claude (ou qualquer pessoa) retome o projeto s
 Fonte original dos requisitos: a especificação técnica v2.0 (ver nota no 01). Em caso de conflito, prevalece o que estiver registrado em **03-decisoes-tomadas.md**, pois são decisões posteriores.
 
 ## Como usar com o Claude
-- **Claude Code:** o `CLAUDE.md` na raiz já aponta para este índice; ele é lido automaticamente.
+- **Claude Code:** o `CLAUDE.md` da raiz aponta para este índice e é lido automaticamente. Ele existe **só no computador** (está no `.gitignore`); em um clone novo do repositório ele não vem, então mantenha uma cópia de segurança fora do repositório.
 - **Chat comum (claude.ai):** anexe `04-estado-atual.md` e os arquivos relevantes à tarefa no início da conversa. O Claude não lembra conversas anteriores.

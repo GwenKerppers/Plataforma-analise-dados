@@ -32,3 +32,6 @@ coverage/
 # Saídas do script de validação
 validacao.log
 validacao-resumo.txt
+
+# Instruções locais para o assistente (não versionadas; ficam só no computador)
+CLAUDE.md

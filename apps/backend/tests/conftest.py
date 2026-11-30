@@ -6,6 +6,7 @@ Alembic, o que também valida as migrações. Exigem PostgreSQL acessível via D
 """
 
 import os
+import uuid
 
 # Segredo de teste, definido ANTES de qualquer import da aplicação (o Settings o exige).
 os.environ.setdefault("JWT_SECRET", "segredo-apenas-para-testes-0123456789abcdef")
@@ -25,6 +26,7 @@ from app.core.config import get_settings  # noqa: E402
 from app.core.rate_limit import NullRateLimiter, get_rate_limiter  # noqa: E402
 from app.infrastructure.database import get_db  # noqa: E402
 from app.infrastructure.mailer import get_email_sender  # noqa: E402
+from app.infrastructure.storage import S3Storage, wait_until_ready  # noqa: E402
 from app.main import app  # noqa: E402
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -96,3 +98,26 @@ def client(db: Session, outbox: RecordingEmailSender) -> Iterator[TestClient]:
         yield TestClient(app)
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.fixture(scope="session")
+def storage() -> S3Storage:
+    """Armazenamento real (servidor S3 do Compose/CI) num bucket de testes `<bucket>-test`."""
+    settings = get_settings()
+    test_storage = S3Storage.create(
+        endpoint_url=settings.s3_endpoint_url,
+        bucket=f"{settings.s3_bucket}-test",
+        access_key=settings.s3_access_key,
+        secret_key=settings.s3_secret_key,
+        region=settings.s3_region,
+    )
+    wait_until_ready(test_storage, timeout_seconds=60)
+    return test_storage
+
+
+@pytest.fixture
+def prefix(storage: S3Storage) -> Iterator[str]:
+    """Prefixo único por teste; tudo o que o teste gravar sob ele é removido ao final."""
+    value = f"t/{uuid.uuid4().hex}/"
+    yield value
+    storage.delete_prefix(value)

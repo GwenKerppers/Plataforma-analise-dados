@@ -10,7 +10,13 @@ docker compose up --build   # 1º build: 3 a 10+ min
 ```
 - Frontend http://localhost:5173 · API http://localhost:8000/docs · Health http://localhost:8000/api/v1/health
 - Parar: `Ctrl+C` ou `docker compose down` (`-v` apaga volumes/banco).
-- Com S3 opcional: `docker compose --profile storage up` (exige `S3_IMAGE` no `.env`).
+- O servidor S3 (RustFS) sobe junto com os demais serviços, sem perfil. Console: http://localhost:9001 (credenciais `S3_ACCESS_KEY`/`S3_SECRET_KEY` do `.env`).
+
+## Migrar o .env para o RustFS (etapa 2.1)
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\atualizar-env.ps1
+```
+Remove as variáveis antigas do MinIO, acrescenta as `S3_*` novas (com uma senha local aleatória) e guarda a cópia anterior em `.env.bak`. Depois suba de novo com `docker compose up -d --build`. Se o volume antigo do MinIO existir, `docker volume ls` mostra `..._minio_data`; pode ser removido com `docker volume rm`.
 
 ## Validar tudo de uma vez
 ```powershell
@@ -64,9 +70,10 @@ Se pedir login: usar navegador ou Personal Access Token. Se o branch for `master
 ## Problemas conhecidos
 | Sintoma | Causa / solução |
 |---|---|
-| `pull access denied for minio/minio` | Imagens da MinIO removidas. Usar o compose atual (minio em profile opcional). Rodar `docker compose down -v` e subir de novo |
+| `pull access denied for minio/minio` | Imagens da MinIO foram removidas. O projeto usa RustFS desde a etapa 2.1 (ADR-007): atualizar o compose e rodar `scripts/atualizar-env.ps1` |
 | Erros "No such image" de postgres/redis junto com o do MinIO | Consequência: o Compose abortou os pulls |
-| Variável obrigatória faltando | Conferir `.env` (`POSTGRES_PASSWORD`, `MINIO_ROOT_PASSWORD`, `S3_IMAGE=`) |
+| Variável obrigatória faltando (`S3_ACCESS_KEY`, `S3_SECRET_KEY`, `POSTGRES_PASSWORD`...) | Rodar `scripts/atualizar-env.ps1` (S3) ou conferir o `.env` |
+| `/health/ready` mostra `storage: error` | RustFS fora do ar, credenciais diferentes das do servidor ou bucket inacessível: `docker compose logs rustfs` e conferir `S3_*` no `.env`. Se trocou a senha S3 depois do primeiro uso, apague o volume (`docker compose down -v`) |
 | Banco com usuário antigo `datamind` | `docker compose down -v` (volume antigo) |
 | `ruff`/`pytest`: `Failed to initialize cache ... Permission denied` | `/srv` pertencia ao root. Corrigido no Dockerfile (`chown`); exige `docker compose build backend`. Sem rebuild: `ruff check --no-cache .` e `pytest -p no:cacheprovider` |
 | Build lento / parece parado | Normal no primeiro `npm install`/`pip install`; esperar ~10 min antes de suspeitar |

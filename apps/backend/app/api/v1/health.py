@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.infrastructure.database import get_db
+from app.infrastructure.storage import ObjectStorage, get_storage
 
 logger = logging.getLogger("app.health")
 
@@ -22,7 +23,10 @@ def health() -> dict[str, str]:
 
 
 @router.get("/health/ready")
-def ready(db: Annotated[Session, Depends(get_db)]) -> JSONResponse:
+def ready(
+    db: Annotated[Session, Depends(get_db)],
+    storage: Annotated[ObjectStorage, Depends(get_storage)],
+) -> JSONResponse:
     """Readiness: dependências essenciais respondem. Retorna 503 se alguma falhar."""
     checks: dict[str, str] = {}
 
@@ -40,6 +44,13 @@ def ready(db: Annotated[Session, Depends(get_db)]) -> JSONResponse:
     except Exception:
         logger.exception("falha na checagem do redis")
         checks["redis"] = "error"
+
+    try:
+        storage.ping()
+        checks["storage"] = "ok"
+    except Exception:
+        logger.exception("falha na checagem do armazenamento")
+        checks["storage"] = "error"
 
     healthy = all(value == "ok" for value in checks.values())
     return JSONResponse(

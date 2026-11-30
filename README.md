@@ -11,8 +11,8 @@ Desenvolvimento incremental por fases. O que está de fato pronto aparece marcad
 | Fase | Escopo | Status |
 |---|---|---|
 | 0 | Arquitetura, ambiente e documentação inicial | Em validação |
-| 1 | Autenticação e isolamento de usuários | Código completo (etapas 1.1 a 1.7 validadas; recuperação de senha escrita, ainda não validada) |
-| 2 | Importação de arquivos e versionamento de datasets | Planejada |
+| 1 | Autenticação e isolamento de usuários | Concluída e validada (etapas 1.1 a 1.8) |
+| 2 | Importação de arquivos e versionamento de datasets | Em andamento (etapa 2.1, armazenamento S3, escrita; ainda não validada) |
 | 3 | Análise exploratória (estatísticas, qualidade, correlação) | Planejada |
 | 4 | Visualizações e dashboards | Planejada |
 | 5 | Machine Learning | Planejada |
@@ -24,7 +24,7 @@ Desenvolvimento incremental por fases. O que está de fato pronto aparece marcad
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Hook Form, Zod
 - **Backend:** Python, FastAPI, SQLAlchemy, Alembic
 - **Dados e ML (previstos):** Pandas, NumPy, SciPy, scikit-learn, Parquet
-- **Infraestrutura:** PostgreSQL, Redis, Celery, armazenamento S3-compatível (a definir, ADR-007), Docker Compose, GitHub Actions
+- **Infraestrutura:** PostgreSQL, Redis, Celery, RustFS (S3 compatível, ADR-007), Docker Compose, GitHub Actions
 
 A escolha do monólito modular, do armazenamento em Parquet, da autenticação e das dependências adiadas está justificada nos ADRs.
 
@@ -38,7 +38,7 @@ A escolha do monólito modular, do armazenamento em Parquet, da autenticação e
 - [ADR-004 Processamento assíncrono](docs/decisions/004-processamento-assincrono.md)
 - [ADR-005 Contratos de API](docs/decisions/005-contratos-api.md)
 - [ADR-006 Dependências adiadas](docs/decisions/006-dependencias-adiadas.md)
-- [ADR-007 Backend de armazenamento S3 (em aberto)](docs/decisions/007-backend-s3.md)
+- [ADR-007 Servidor S3 para desenvolvimento (RustFS)](docs/decisions/007-backend-s3.md)
 - [ADR-008 Modelo de usuários e sessões](docs/decisions/008-modelo-de-sessoes.md)
 - [ADR-009 Fluxo de autenticação](docs/decisions/009-fluxo-de-autenticacao.md)
 - [ADR-010 Rate limiting e sessões](docs/decisions/010-rate-limiting.md)
@@ -59,6 +59,7 @@ docker compose up --build
 | Frontend | http://localhost:5173 |
 | API / OpenAPI | http://localhost:8000/docs |
 | Health | http://localhost:8000/api/v1/health |
+| Console do RustFS (S3) | http://localhost:9001 (credenciais `S3_ACCESS_KEY`/`S3_SECRET_KEY` do `.env`) |
 
 ## Testes (backend)
 

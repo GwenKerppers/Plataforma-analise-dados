@@ -15,6 +15,13 @@ Set-Content -Path $logFile -Value "Validação iniciada em $(Get-Date -Format s)
 Set-Content -Path $summaryFile -Value "" -Encoding UTF8
 $results = @()
 
+# Etapa 2.1 em diante: o .env precisa das variaveis do armazenamento S3.
+if (-not (Test-Path ".env") -or -not (Select-String -Path ".env" -Pattern "^S3_ACCESS_KEY=.+" -Quiet)) {
+    Write-Host "O .env nao tem as variaveis do armazenamento S3 (S3_ACCESS_KEY, S3_SECRET_KEY...)." -ForegroundColor Red
+    Write-Host "Rode antes: powershell -ExecutionPolicy Bypass -File .\scripts\atualizar-env.ps1"
+    exit 1
+}
+
 function Invoke-Step {
     param([string]$Name, [scriptblock]$Command)
     Write-Host "==> $Name" -ForegroundColor Cyan

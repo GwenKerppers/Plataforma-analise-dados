@@ -19,6 +19,13 @@ class Settings(BaseSettings):
     access_token_ttl_minutes: int = Field(default=15, ge=1)
     refresh_token_ttl_days: int = Field(default=14, ge=1)
 
+    # Armazenamento de objetos S3 compatível (ADR-003 e ADR-007). Credenciais obrigatórias.
+    s3_endpoint_url: str = "http://rustfs:9000"
+    s3_bucket: str = "analise"
+    s3_region: str = "us-east-1"
+    s3_access_key: str = Field(min_length=3)
+    s3_secret_key: str = Field(min_length=8)
+
     # Recuperação de senha (ADR-012).
     frontend_base_url: str = "http://localhost:5173"
     email_backend: str = "log"  # único implementado: grava o link no log (só desenvolvimento)
