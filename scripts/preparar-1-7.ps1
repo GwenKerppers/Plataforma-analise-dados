@@ -23,7 +23,30 @@ function Invoke-Step {
     Write-Host "    OK" -ForegroundColor Green
 }
 
+# O requirements.lock e sempre regenerado a partir do pyproject: usa-lo como restricao ao
+# adicionar uma dependencia causa conflitos (ex.: boto3 x python-dateutil travado). Por isso
+# apagamos o antigo antes de reconstruir; o novo e gerado no ultimo passo.
+Remove-Item "apps/backend/requirements.lock" -ErrorAction SilentlyContinue
+
 Invoke-Step "Subir o backend" { docker compose up -d --build backend }
+
+# O backend leva alguns segundos para aceitar conexoes (ao iniciar ele confere o armazenamento).
+# Sem esta espera, a geracao dos tipos tentava acessar a API cedo demais (ECONNREFUSED).
+Invoke-Step "Aguardar a API ficar pronta" {
+    $pronta = $false
+    for ($i = 0; $i -lt 40; $i++) {
+        curl.exe -fsS http://localhost:8000/api/v1/health *> $null
+        if ($LASTEXITCODE -eq 0) { $pronta = $true; break }
+        Start-Sleep -Seconds 2
+    }
+    if (-not $pronta) {
+        Write-Host "A API nao respondeu em 80 segundos. Ultimas linhas do log do backend:" -ForegroundColor Yellow
+        docker compose logs backend --tail 40
+        $global:LASTEXITCODE = 1
+    } else {
+        $global:LASTEXITCODE = 0
+    }
+}
 
 Invoke-Step "Gerar tipos reais da API" {
     docker compose run --rm -T -e OPENAPI_URL=http://backend:8000/openapi.json `

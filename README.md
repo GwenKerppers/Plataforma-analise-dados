@@ -12,7 +12,7 @@ Desenvolvimento incremental por fases. O que está de fato pronto aparece marcad
 |---|---|---|
 | 0 | Arquitetura, ambiente e documentação inicial | Em validação |
 | 1 | Autenticação e isolamento de usuários | Concluída e validada (etapas 1.1 a 1.8) |
-| 2 | Importação de arquivos e versionamento de datasets | Em andamento (etapa 2.1, armazenamento S3, escrita; ainda não validada) |
+| 2 | Importação de arquivos e versionamento de datasets | Em andamento (2.1 armazenamento S3 validada; 2.2 modelo e API de datasets escrita, ainda não validada) |
 | 3 | Análise exploratória (estatísticas, qualidade, correlação) | Planejada |
 | 4 | Visualizações e dashboards | Planejada |
 | 5 | Machine Learning | Planejada |
@@ -44,6 +44,7 @@ A escolha do monólito modular, do armazenamento em Parquet, da autenticação e
 - [ADR-010 Rate limiting e sessões](docs/decisions/010-rate-limiting.md)
 - [ADR-011 Base do frontend e sessão no navegador](docs/decisions/011-base-do-frontend.md)
 - [ADR-012 Recuperação de senha](docs/decisions/012-recuperacao-de-senha.md)
+- [ADR-013 Modelo de datasets, versões e colunas](docs/decisions/013-modelo-de-datasets.md)
 
 ## Executar localmente
 
@@ -86,6 +87,7 @@ Ao executar o ambiente pela primeira vez, apareceram três problemas. Ficam regi
 | `docker compose up` falhava com `pull access denied for minio/minio` | A MinIO removeu suas imagens públicas (Docker Hub e Quay) em setembro de 2026 | MinIO passou a ser opcional (profile `storage`); o servidor S3 será escolhido antes da Fase 2 ([ADR-007](docs/decisions/007-backend-s3.md)) |
 | Worker Celery reiniciava com `VersionMismatch` | O `kombu`, dependência transitiva do Celery, exigiu `redis-py` >= 6.1.0 e o projeto fixava 5.1.1 | `redis` atualizado para 6.1.0. Dependências transitivas ainda não estão travadas: um lockfile será gerado na Fase 1 |
 | Frontend mostrava "API: error" apesar de a API responder | Faltava CORS: o navegador bloqueava a chamada de `localhost:5173` para `localhost:8000` | `CORSMiddleware` no backend, com origens configuráveis (`cors_origins`) |
+| Build do backend falhava com `ResolutionImpossible` ao adicionar o boto3 (Fase 2) | O lockfile antigo travou `python-dateutil` na 4.0.0, incompatível com o `botocore` | O lock é regenerado a partir do `pyproject.toml` sempre que as dependências mudam (`scripts/preparar-1-7.ps1`) |
 
 ## Limitações conhecidas
 

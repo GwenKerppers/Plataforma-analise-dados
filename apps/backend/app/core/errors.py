@@ -51,6 +51,17 @@ class InvalidResetTokenError(AppError):
         super().__init__("O link de redefinição é inválido ou expirou. Solicite um novo.")
 
 
+class StorageUnavailableError(AppError):
+    status_code = 503
+    code = "storage_unavailable"
+    title = "Armazenamento indisponível"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "O armazenamento de arquivos está indisponível. Tente novamente em instantes."
+        )
+
+
 class TooManyRequestsError(AppError):
     status_code = 429
     code = "rate_limited"

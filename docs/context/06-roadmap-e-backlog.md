@@ -38,3 +38,5 @@ MVP = Fases 1 + 2 + 3 (login, importação com versionamento, EDA).
 1.1 base do backend (validada) · 1.2 modelos e migração (validada) · 1.3 endpoints de auth (validada) · 1.4 rate limit, sessões, isolamento (escrita) · 1.5 frontend base (escrita) · 1.6 telas de login/cadastro (escrita) · 1.7 CI, lockfiles, regeneração dos tipos da API e revisão final · extra no fim da Fase 1: recuperação de senha (envio de e-mail só de desenvolvimento, gravando o link no log) e `PATCH /users/me`.
 
 Fase 1, fechamento: 1.7 validada; 1.8 (recuperação de senha + PATCH /users/me) escrita. Depois de validada e commitada, a Fase 1 está completa. Próxima: Fase 2 (importação e dados), que começa pelo ADR-007 (escolha do servidor S3).
+
+Fase 2: 2.1 armazenamento S3 (validada) · 2.2 modelo e API de datasets (escrita) · 2.3 tarefas assíncronas · 2.4 upload seguro e prévia (cria `dataset_importations`) · 2.5 confirmação, Parquet, versionamento e limpeza de importações expiradas · 2.6 gerenciamento complementar · 2.7 telas.
